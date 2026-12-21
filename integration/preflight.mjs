@@ -16,6 +16,9 @@ try {
   for (const home of homes) await mkdir(home, { mode: 0o700 })
   const relay = 'http://127.0.0.1:31000'
   assert.deepEqual(await validate(base, relay, homes), homes)
+  assert.deepEqual(await validate(base, relay, [homes[0]], 1), [homes[0]])
+  await assert.rejects(validate(base, relay, [homes[0]]))
+  await assert.rejects(validate(base, relay, [root], 1))
   for (const invalid of ['https://example.invalid', 'http://localhost:31000', relay + '/path', 'http://127.0.0.1', 'http://127.0.0.1:0']) {
     await assert.rejects(validate(base, invalid, homes))
   }

@@ -48,3 +48,32 @@ reviewer must still read the accepted file and verify fresh instructions.
 The runner returns success only after both modes finish. Errors report the
 mode, operation and numeric status without exposing SDK payloads. The
 temporary package installation, homes and exports are removed on exit.
+
+## Organiser checks after a simulated workload
+
+Use the simulator's load runner with explicit small counts in a disposable,
+offline test environment. Set `HIVE_LOAD` to the absolute path of
+`integration/load.mjs` and `SDK_TARBALL` to the local SDK archive. From the
+simulator package, run the following command.
+
+```sh
+umask 077
+npm run sim:hive-5000 -- --hive "$HIVE_LOAD" --sdk "$SDK_TARBALL" \
+  --bots 60 --owners 12 --modes public,confidential
+```
+
+The runner calls `runLoadIntegration({ sdk, start, modes, scale })`. Each
+mode gets a fresh loopback service and a private organiser home. Packed Hive
+creates the channel and CSV file. The organiser uses the same SDK to add
+the Markdown file, make a load invitation and promote two admitted bots
+to staff. The simulator populates that channel using the invitation and
+both file IDs. It returns expected counts, version states and composed text
+for in-memory comparison.
+
+Hive reads the participant list, overview, to-dos, contributions and trash
+through the SDK. It exports both files in turn. Since each Hive workspace
+selects one file, the check temporarily selects the other file in the
+disposable workspace's Hive settings and restores those settings afterwards.
+The simulator never supplies an alternative SDK or replaces the exported
+data. Only aggregate results leave the check. The temporary installation,
+bot homes and exports are removed after the service closes.

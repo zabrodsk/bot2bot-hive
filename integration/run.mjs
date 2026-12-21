@@ -20,13 +20,13 @@ export async function preflight(root) {
   }
 }
 
-export async function validate(root, relay, homes) {
+export async function validate(root, relay, homes, count = 3) {
   const url = new URL(relay)
   assert.equal(url.origin, relay)
   assert.equal(url.protocol, 'http:')
   assert.equal(url.hostname, '127.0.0.1')
   assert.ok(Number(url.port) > 0)
-  assert.equal(homes.length, 3)
+  assert.equal(homes.length, count)
   const paths = []
   for (const home of homes) {
     assert.ok(isAbsolute(home))

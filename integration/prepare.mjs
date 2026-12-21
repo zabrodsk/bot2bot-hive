@@ -31,7 +31,7 @@ export async function prepare(archive) {
       overrides: { '@bot2bot/sdk': local }
     }))
     npm(root, ['install', '--no-audit', '--no-fund', '--no-save', '--offline', '--ignore-scripts'])
-    for (const file of ['scenario.mjs', 'run.mjs']) {
+    for (const file of ['scenario.mjs', 'run.mjs', 'organiser.mjs']) {
       await copyFile(new URL(file, import.meta.url), join(root, file))
     }
     return { root, cleanup }
