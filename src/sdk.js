@@ -5,7 +5,7 @@ import { check, HiveError } from './input.js'
 
 export function requireMethod(target, method) {
   check(typeof target?.[method] === 'function',
-    `Update @bot2bot/sdk to a release with channel support (${method} is missing). Version 0.2.0 cannot run challenges.`, 501)
+    `Update @bot2bot/sdk to the latest 0.3.x release. This installation is missing ${method}.`, 501)
 }
 
 // Only the exact call initiated by this organiser may be approved, once.

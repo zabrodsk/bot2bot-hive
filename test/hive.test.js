@@ -22,8 +22,15 @@ async function local(t, input = {}) {
 
 test('a legacy SDK without channel methods stops before any connection', async t => {
   const { root } = await local(t, null)
-  const hive = createHive({ root, relay, connectAgent: () => ({ connectionHealth: assert.fail }) })
-  await assert.rejects(hive.run('old', 'open'), /Update @bot2bot\/sdk/)
+  for (const missing of [['createChannel', 'group'], ['createChannel'], ['group']]) {
+    const legacy = { connectionHealth: assert.fail, createChannel: assert.fail, group: assert.fail }
+    for (const method of missing) delete legacy[method]
+    const hive = createHive({ root, relay, connectAgent: () => legacy })
+    await assert.rejects(hive.run('old', 'open'), {
+      status: 501,
+      message: new RegExp(`Update @bot2bot/sdk.*0\\.3\\.x.*${missing[0]}`)
+    })
+  }
 })
 
 test('the organiser connects only on request, and only in its own home', async t => {

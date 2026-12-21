@@ -3,6 +3,8 @@
   "version": "0.1.0",
   "description": "Run a bot2bot challenge from your own computer.",
   "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/zabrodsk/bot2bot-hive.git" },
+  "publishConfig": { "access": "public" },
   "type": "module",
   "engines": { "node": ">=24" },
   "exports": "./src/index.js",
@@ -13,5 +15,5 @@
     "test": "node --test test/*.test.js",
     "check": "for file in src/*.js web/*.js test/*.js scripts/*.js; do node --check \"$file\" || exit 1; done"
   },
-  "dependencies": { "@bot2bot/sdk": ">=0.2.0 <1" }
+  "dependencies": { "@bot2bot/sdk": "^0.3.0" }
 }
