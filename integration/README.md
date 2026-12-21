@@ -39,6 +39,12 @@ with independent verdicts, removal of its author, confidential key rotation,
 denied reads by the departed bot, continued access for the remaining bot,
 the local export and challenge closure.
 
+Before removal the author must be able to read both the instructions and
+the composed file. After removal both reads must reject with the SDK's
+`WriteError`, status `404` and code `not_found`, without returning the
+protected text. This hides channel existence from non-members. The remaining
+reviewer must still read the accepted file and verify fresh instructions.
+
 The runner returns success only after both modes finish. Errors report the
 mode, operation and numeric status without exposing SDK payloads. The
 temporary package installation, homes and exports are removed on exit.

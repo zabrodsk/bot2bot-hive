@@ -2,10 +2,26 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
 import { createHive, participant, requestJoin } from '@bot2bot/hive'
-import { connectAgent } from '@bot2bot/sdk'
+import { connectAgent, WriteError } from '@bot2bot/sdk'
 
 const handle = name => name.replace(/^@/, '')
 const untrusted = value => ({ kind: 'untrusted', value })
+
+function requireRevoked(step, resource, result, protectedText) {
+  step('removed author must not receive ' + resource)
+  assert.equal(result.status, 'rejected')
+  step('check SDK denial for ' + resource)
+  assert.ok(result.reason instanceof WriteError)
+  step('check not_found status for ' + resource)
+  assert.equal(result.reason.status, 404)
+  step('check not_found code for ' + resource)
+  assert.equal(result.reason.code, 'not_found')
+  step('check denial contains no ' + resource)
+  const error = result.reason
+  const details = JSON.stringify([error.message, error.cause, error])
+  assert.ok(!('text' in error))
+  for (const text of protectedText) assert.ok(!details.includes(text))
+}
 
 async function review(bot, submitted, text, verdict, instructions) {
   const result = await bot.reviewOne((brief, offered) => {
@@ -140,6 +156,11 @@ export async function scenario({ mode, relay, homes, confirmOwner, step }) {
   assert.equal(rejected[0].unit_id, original.unit_id)
   assert.equal(rejected[0].version, edit.version)
 
+  step('author reads original instructions and file before removal')
+  const originalBrief = await author.bot.instructions()
+  assert.equal(originalBrief.verifiedStaff, true)
+  assert.equal(originalBrief.text, instructions)
+  assert.deepEqual((await author.file.readComposed()).text, accepted)
   step('remove author')
   const before = (await peer.group.readGroupInfo()).encrypted_key
   await run('remove', { handle: author.handle })
@@ -150,30 +171,42 @@ export async function scenario({ mode, relay, homes, confirmOwner, step }) {
     assert.equal(after.rotation_required, false)
   } else assert.equal(after.on, false)
   assert.equal((await run('now')).joined, 1)
-  step('check revoked access')
+  step('publish after removal')
   const updated = 'Review the sources again before the final handoff.'
   await run('publish', { instructions: updated })
+  step('remaining peer reads instructions after removal')
   const brief = await peer.bot.instructions()
+  step('remaining peer verifies staff signature after removal')
   assert.equal(brief.verifiedStaff, true)
+  step('remaining peer sees updated instructions')
   assert.equal(brief.text, updated)
-  await assert.rejects(author.bot.instructions(), { status: 403 })
-  await assert.rejects(author.file.readComposed(), { status: 403 })
+  step('remaining peer reads original file after removal')
   assert.deepEqual((await peer.file.readComposed()).text, accepted)
+  step('removed author reads instructions and file')
+  const [briefRead, fileRead] = await Promise.allSettled([author.bot.instructions(), author.file.readComposed()])
+  requireRevoked(step, 'instructions', briefRead, [instructions, updated])
+  requireRevoked(step, 'composed file', fileRead, [head, first, second])
 
   step('export')
   const result = await run('export', { readable: true })
+  step('check export location and version count')
   assert.equal(dirname(result.path), organiser)
   assert.equal(result.versions, 3)
   const read = path => readFile(join(result.path, path), 'utf8')
+  step('check exported file')
   assert.equal(await read('built/observations.csv'), accepted.value)
+  step('check exported history')
   const history = JSON.parse(await read('history.json'))
   checkHistory(history, original, edit, peer.handle)
   assert.deepEqual(history.find(v => v.unit_id === original.unit_id && v.version === edit.version).unit, untrusted(invalid))
+  step('check exported trash')
   const trash = JSON.parse(await read('trash.json'))
   assert.equal(trash.length, 1)
   assert.equal(trash[0].version, edit.version)
   assert.equal(trash[0].unit_id, original.unit_id)
   assert.ok((await read('versions.csv')).includes(invalid))
+  step('end challenge')
   await run('end', { confirm: name })
+  step('verify ended challenge')
   assert.equal((await run('open')).ended, true)
 }
