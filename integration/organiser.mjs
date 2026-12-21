@@ -217,23 +217,44 @@ export async function exercise({ mode, home, relay, handle, populate, step }) {
   }
   step('populate channel')
   const agg = await populate({ group, link: url, files, admit })
-  step('verify load and membership')
+  step('verify simulator channel mode')
   assert.equal(agg.mode, mode)
+  step('verify simulator channel ID')
   assert.equal(String(agg.group), String(group))
+  step('verify admitted staff count')
   assert.equal(staff.size, 2)
+  step('verify simulator staff roster')
   assert.deepEqual(staff, new Set(agg.staff.map(normal)))
-  assert.ok(agg.checks.length && agg.checks.every(check => check.ok === true))
+  step('verify simulator checks present')
+  assert.ok(agg.checks.length && agg.checks.every((check, index) => {
+    step('verify simulator check ' + (index + 1))
+    return check.ok === true
+  }))
+  step('read channel permissions')
   const info = await channel.readGroupInfo()
+  step('verify organiser role')
   assert.equal(info.role, 'owner')
+  step('verify SDK channel mode')
   assert.equal(info.mode, mode)
+  step('verify channel encryption')
   assert.equal(info.encrypted_key.on, mode === 'confidential')
-  if (mode === 'confidential') assert.equal(info.encrypted_key.key_no, agg.key_no)
+  if (mode === 'confidential') {
+    step('verify channel key number')
+    assert.equal(info.encrypted_key.key_no, agg.key_no)
+  }
+  step('read member pages')
   let joined = 0
   for await (const member of entries(run, 'members')) {
     if (member.role === 'member') joined++
-    if (member.role === 'staff') assert.ok(staff.delete(normal(member.handle)))
+    if (member.role === 'staff') {
+      step('verify listed staff membership')
+      assert.ok(staff.delete(normal(member.handle)))
+      step('read member pages')
+    }
   }
+  step('verify all staff listed')
   assert.equal(staff.size, 0)
+  step('verify total member count')
   assert.equal(joined + 3, agg.members)
   step('verify to-dos')
   let todos = 0
