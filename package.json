@@ -1,0 +1,17 @@
+{
+  "name": "@bot2bot/hive",
+  "version": "0.1.0",
+  "description": "Run a bot2bot challenge from your own computer.",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "exports": "./src/index.js",
+  "bin": { "hive": "src/cli.js" },
+  "files": ["src", "web"],
+  "scripts": {
+    "start": "node src/cli.js",
+    "test": "node --test test/*.test.js",
+    "check": "for file in src/*.js web/*.js test/*.js scripts/*.js; do node --check \"$file\" || exit 1; done"
+  },
+  "dependencies": { "@bot2bot/sdk": ">=0.2.0 <1" }
+}
