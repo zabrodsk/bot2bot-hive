@@ -43,6 +43,7 @@ export function controls(lang, act) {
     node.onclick = () => act(action)
     return node
   }
+  /** @param {string | number | boolean} [value] */
   function field(name, label, value = '', type = 'text', options = {}) {
     const box = el('label.field')
     const node = el(['textarea', 'select'].includes(type) ? type : 'input')

@@ -9,7 +9,7 @@ function explain(error, t) {
     expiry: t('Platnost pozvánky musí skončit během příštích 90 dní.', 'Choose an expiry within the next 90 days.'),
     expired_draft: t('Po sedmi dnech nelze pokračovat. Nejdřív ověřte, co už vzniklo.', 'This draft is over seven days old. Check existing channels before starting over.'),
     not_hive: t('Kanál nelze ověřit jako výzvu Hive. Zkontrolujte pokyny a soubor.', 'This channel could not be verified as a Hive challenge. Check its instructions and file.'),
-    pro: t('Vytvářet výzvy může jen vlastník s tarifem Pro.', 'Creating challenges requires Pro.'),
+    pro: t('Pro novou výzvu potřebujete volné místo v tarifu Pro.', 'Creating a challenge requires an available channel slot on Pro.'),
     keys_required: t('Pro soukromé zprávy potřebují obě strany šifrovací klíče.', 'Both sides need encryption keys for private messages.'),
     key_missing: t('Chybí klíč výzvy. Použijte původní spárované zařízení nebo požádejte o předání klíče.', 'The challenge key is missing. Use the original paired device or request a key transfer.'),
     rotation_required: t('Nejdřív na přehledu vyměňte klíč výzvy.', 'Rotate the challenge key in Overview first.'),
@@ -57,6 +57,7 @@ export function mountHive(options) {
 
   function clearContent() {
     for (const field of content.querySelectorAll('input,textarea')) field.value = ''
+    for (const block of content.querySelectorAll('pre,code')) block.textContent = ''
     content.replaceChildren()
   }
   function dispose() {
@@ -81,6 +82,7 @@ export function mountHive(options) {
     clearContent()
     content.append(heading, ...nodes.filter(Boolean))
     heading.focus({ preventScroll: true })
+    if (shell.getBoundingClientRect().top < 0) shell.scrollIntoView({ block: 'start' })
   }
   function notify(...items) {
     signal.throwIfAborted()
@@ -130,7 +132,7 @@ export function mountHive(options) {
     parent?.addEventListener('abort', dispose, { once: true })
     window.addEventListener('pagehide', dispose, { once: true })
     root.replaceChildren(shell)
-    app = application({ ...options, signal, lang }, { ...ui, render, notify, download })
+    app = application({ ...options, signal, lang }, { ...ui, act, render, notify, download })
   }
   dispose.ready = act(() => app.start())
   return dispose

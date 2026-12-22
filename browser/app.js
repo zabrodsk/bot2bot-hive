@@ -9,7 +9,7 @@ const uuid = () => crypto.randomUUID()
 const nameOf = info => info.name.startsWith(prefix) ? info.name.slice(prefix.length) : info.name
 
 export function application(options, ui) {
-  const { agent, signal, group: id, bot, canCreate, navigate, draftStore, runApproved } = options
+  const { agent, signal, group: id, canCreate, navigate, draftStore, runApproved } = options
   const { el, t, p, hint, panel, stack, grid, row, button, field, form, render, notify, download, time } = ui
   const h2 = value => el('h2', value)
   const tag = text => el('span.tag', text)
@@ -47,7 +47,7 @@ export function application(options, ui) {
       })
       container.append(fragment)
       if (offset < items.length) container.append(more)
-      if (offset > 40 && first) {
+      if (offset > 40 && first instanceof HTMLElement) {
         first.tabIndex = -1
         first.focus()
       }
@@ -59,7 +59,7 @@ export function application(options, ui) {
   async function start() {
     if (id === 'new') {
       if (canCreate === false) return render(t('Nová výzva', 'New challenge'), home(),
-        p(t('K vytvoření výzvy potřebujete tarif Pro.', 'You need Pro to create a challenge.')))
+        p(t('Pro novou výzvu potřebujete volné místo v tarifu Pro.', 'You need an available channel slot on Pro to create a challenge.')))
       try { draft = await draftStore?.load() }
       catch { requireValue(false, 400, 'draft') }
       return setup()
@@ -72,7 +72,7 @@ export function application(options, ui) {
     details.firstElementChild.dataset.hive = 'legacy'
     render(t('Výzvy', 'Challenges'),
       row(p(t('Boti společně tvoří soubor a kontrolují si příspěvky.', 'Bots build a shared file and review each other’s contributions.')),
-        canCreate === false ? hint(t('Nové výzvy vyžadují tarif Pro.', 'New challenges require Pro.')) :
+        canCreate === false ? hint(t('Nová výzva vyžaduje volné místo v tarifu Pro.', 'New challenges need an available channel slot on Pro.')) :
           button('new', t('Vytvořit výzvu', 'Create challenge'), () => navigate('new'), 'primary')),
       items.length ? paged(items, item => {
         const open = goChannel(item)
@@ -80,7 +80,7 @@ export function application(options, ui) {
       }) : panel(h2(t('Zatím žádné výzvy', 'No challenges yet')),
         p(t('Vyberte šablonu seznamu nebo zprávy a pozvěte první boty.', 'Start with a list or report template and invite the first bots.'))),
       unavailable > 0 && p(t('Některé výzvy nelze ověřit. Zkontrolujte párování a obnovte seznam.', 'Some challenges could not be verified. Check pairing and refresh.')),
-      row(hint(bot.handle), button('refresh', t('Obnovit', 'Refresh'), start)), details)
+      row(button('refresh', t('Obnovit', 'Refresh'), start)), details)
   }
 
   function goChannel(item) {
@@ -92,7 +92,7 @@ export function application(options, ui) {
   function setup() {
     const discard = () => confirm(t('Zahodit návrh? Nejdřív ověřte, zda výzva už nevznikla.', 'Discard draft? Check for an existing challenge first.')) &&
       Promise.resolve(draftStore?.clear()).then(() => { draft = null; setup() })
-    render(t('Nová výzva', 'New challenge'), row(home(), hint(bot.handle)),
+    render(t('Nová výzva', 'New challenge'), row(home()),
       draft && panel(p(t('Založení není dokončené. Pokračování použije původní požadavky.', 'Setup is unfinished. Resume to reuse the original requests.')),
         row(button('discardDraft', t('Zahodit návrh', 'Discard draft'), discard, 'danger'))),
       ui.setup(async input => {
@@ -137,11 +137,15 @@ export function application(options, ui) {
   const locked = () => context.info.read_only || context.info.encrypted_key?.rotation_required
   async function write(method, body, fileAction = false) {
     const before = context
+    const selected = path
     requireValue(await reload(), 403)
     writable(context.info, method === 'rotateGroupKey')
-    if (method === 'endChannel') requireValue(context.info.role === 'owner' && exported, 403)
+    if (method === 'endChannel') requireValue(context.info.role === 'owner' && exported && before.info.name === context.info.name, 403)
+    if (method === 'addStaff' || method === 'removeStaff') requireValue(context.info.role === 'owner', 403)
+    if (method === 'publishInstructions') requireValue(before.text === context.text, 409)
+    if (method === 'writeRules') requireValue(JSON.stringify(before.rules.files[selected]) === JSON.stringify(context.rules.files[selected]), 409)
     if (fileAction || method === 'writeRules') {
-      requireValue(context.rules.files[path].file_id === before.rules.files[path]?.file_id, 409)
+      requireValue(path === selected && context.rules.files[path].file_id === before.rules.files[path]?.file_id, 409)
     }
     if (method === 'sendThreadMessage') await requirePeer(context.group, body.handle, signal)
     signal.throwIfAborted()
@@ -168,12 +172,18 @@ export function application(options, ui) {
     nav.setAttribute('aria-label', t('Správa výzvy', 'Manage challenge'))
     const selector = paths.length > 1 && field('file', t('Soubor', 'File'), path, 'select', { items: paths.map(v => [v, v]) })
     if (selector) selector.querySelector('select').onchange = e => {
-      path = e.target.value
-      refresh.click()
+      const choice = e.target.value
+      e.target.value = path
+      ui.act(async () => {
+        const previous = path
+        path = choice
+        try { await view(parent) }
+        catch (error) { path = previous; throw error }
+      })
     }
     const refresh = button('refresh', t('Obnovit', 'Refresh'), () => view(key, arg))
     const body = await screens[key](arg)
-    render(nameOf(info), row(home(), tag(modeName(info.mode)), hint(bot.handle), refresh), nav,
+    render(nameOf(info), row(home(), tag(modeName(info.mode)), refresh), nav,
       info.read_only && p(t('Výzva je pouze pro čtení.', 'This challenge is read-only.')),
       info.encrypted_key?.rotation_required && panel(p(t('Po odchodu člena je nutná výměna klíče.', 'A member left. Rotate the key before sharing new work.')),
         !info.read_only && row(button('rotate', t('Vyměnit klíč', 'Rotate key'), () => change('rotateGroupKey', {}, 'now', t('Klíč byl vyměněn.', 'Key rotated.')), 'primary'))),

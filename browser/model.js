@@ -64,7 +64,7 @@ function plan(input) {
 }
 
 export function draftFor(input) {
-  return { version: 1, started: Date.now(), input, ids: plan(input).map(() => crypto.randomUUID()) }
+  return { version: 1, started: Date.now(), input: structuredClone(input), ids: plan(input).map(() => crypto.randomUUID()) }
 }
 
 async function approve(actions, runApproved, execute) {
@@ -94,6 +94,7 @@ export async function provision({ agent, signal, runApproved, canCreate }, draft
     for (const { action, ...payload } of rest) {
       signal.throwIfAborted()
       const result = await group[action](payload)
+      signal.throwIfAborted()
       requireValue(result?.ok !== false)
       if (action === 'createContributionFile') requireValue(result?.file_id)
       if (action === 'createGroupLink') requireValue(result?.url)
@@ -196,10 +197,11 @@ export async function conversation(group, handle, signal) {
 }
 
 export function bulkPlan(input, info) {
-  const { count, ...options } = linkOptions(input, info.mode, true)
+  const { until, approval } = linkOptions(input, info.mode, true)
+  const { count } = input
   return Array.from({ length: Math.ceil(count / 500) }, (_, index) => ({
     action: 'createGroupLinks', group: String(info.group), request_id: crypto.randomUUID(),
-    ...options, count: Math.min(count - index * 500, 500)
+    until, approval, count: Math.min(count - index * 500, 500)
   }))
 }
 

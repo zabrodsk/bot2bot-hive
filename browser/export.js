@@ -34,6 +34,7 @@ function csvChunk(rows) {
 
 // Encode one page at a time. Only the completed Blob is returned to the caller.
 async function records(target, method, signal, validate, onPage) {
+  /** @type {BlobPart[]} */
   const parts = ['[']
   for await (const batch of pages(target, method, signal)) {
     signal?.throwIfAborted()
@@ -79,6 +80,7 @@ export async function buildExport({ group, info, rules, signal }) {
       group: current.group, kind: current.kind, name: current.name, mode: current.mode,
       exported_at: new Date().toISOString(), rules, instructions
     }
+    /** @type {BlobPart[]} */
     const parts = ['{"challenge":', json(challenge), ',"files":[']
     const revisions = new Map()
     for (const [path, { file_id, contributions }] of Object.entries(rules.files)) {
