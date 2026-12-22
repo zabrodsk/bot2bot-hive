@@ -1,0 +1,77 @@
+.hive-app {
+  --hv-fg: var(--foreground, #182f2c);
+  --hv-paper: var(--surface, #fff);
+  --hv-sub: var(--text-secondary, #536764);
+  --hv-line: var(--border, #dce5e2);
+  --hv-control: var(--border-strong, #a4b9b3);
+  --hv-active: var(--accent-strong, #155949);
+  --hv-tint: var(--accent-subtle, #eaf5ee);
+  --hv-soft: var(--surface-muted, #f3f6f5);
+  --hv-danger: var(--danger, #a12e38);
+  font: 1rem/1.5 var(--font-body, system-ui, sans-serif);
+  color: var(--hv-fg);
+  max-width: 62rem;
+  min-width: 0;
+  margin: 0 auto;
+  padding: clamp(12px, 2.4vw, 28px) 0 52px;
+  overflow-wrap: anywhere;
+  container-type: inline-size;
+}
+.hive-app *, .hive-app *::before, .hive-app *::after { box-sizing: border-box; min-width: 0 }
+.hive-app :is(h1,h2,p,pre,form,nav,article,section,details) { margin: 0 }
+.hive-app :is(h1,h2) { font-family: var(--font-display, system-ui, sans-serif); font-weight: 680; letter-spacing: -.035em; line-height: 1.18; color: var(--hv-fg) }
+.hive-app h1 { font-size: clamp(1.85rem, 5cqi, 2.6rem); outline: none }
+.hive-app h2 { font-size: 1.22rem }
+.hive-app p { max-width: 68ch; color: var(--hv-sub) }
+.hive-app small { display: block; font-size: .88rem; font-weight: 400; color: var(--hv-sub) }
+.hive-app :is(.hv-content,.hv-panel,.hv-stack,.hv-version,.hv-field,.hv-grid) {
+  display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 16px;
+}
+.hive-app .hv-content { gap: 20px }
+.hive-app .hv-panel { padding: clamp(16px, 3cqi, 26px); background: var(--hv-paper); border: 1px solid var(--hv-line); border-radius: 16px }
+.hive-app .hv-row, .hive-app .hv-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 10px }
+.hive-app .hv-row:empty { display: none }
+.hive-app .hv-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 18px }
+.hive-app .hv-row > form { flex: 1 1 100% }
+.hive-app :is(button,input,textarea,select) {
+  font: inherit; background: var(--hv-paper); color: var(--hv-fg);
+  padding: 10px 13px; border: 1px solid var(--hv-control); border-radius: 10px;
+  min-height: 44px; max-width: 100%; margin: 0;
+}
+.hive-app button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; white-space: normal; font-size: .93rem; line-height: 1.35; font-weight: 600; cursor: pointer }
+.hive-app button:not(:disabled):hover { background: var(--hv-tint); color: var(--hv-active); border-color: var(--hv-active) }
+.hive-app button.hv-primary { background: var(--hv-active); color: var(--background, #fff); border-color: var(--hv-active) }
+.hive-app button.hv-primary:not(:disabled):hover { background: var(--hv-active); color: var(--background, #fff); filter: brightness(1.12) }
+.hive-app button.hv-danger { color: var(--hv-danger) }
+.hive-app :is(button.hv-quiet,.hv-tabs button,button.hv-title) { color: var(--hv-active); background: transparent; border-color: transparent; padding-inline: 8px }
+.hive-app button.hv-title { font-size: 1.16rem; padding-left: 0; text-align: left; margin-right: auto }
+.hive-app .hv-tabs { gap: 4px; padding-block: 8px; border-block: 1px solid var(--hv-line) }
+.hive-app .hv-tabs button[aria-current] { background: var(--hv-tint); color: var(--hv-active) }
+.hive-app :is(button,summary,input,textarea,select,[tabindex]):focus-visible:not(h1) { outline: 3px solid var(--accent, #18709e); outline-offset: 3px }
+.hive-app :disabled { opacity: .7; cursor: default }
+.hive-app .hv-field { gap: 6px; font-size: .93rem; font-weight: 610; color: var(--hv-fg) }
+.hive-app :is(input,textarea,select) { width: 100%; font-size: 1rem; font-weight: 400 }
+.hive-app textarea { resize: vertical; line-height: 1.5 }
+.hive-app .hv-check { display: flex; align-items: center; gap: 10px }
+.hive-app input[type=checkbox] { width: 21px; height: 21px; min-height: 21px; flex: none; accent-color: var(--hv-active) }
+.hive-app :is(pre,code) { font: .9rem/1.6 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; unicode-bidi: plaintext; color: var(--hv-fg) }
+.hive-app pre { max-height: 52vh; overflow: auto; padding: 14px; background: var(--hv-soft); border-radius: 10px }
+.hive-app .hv-tag { padding: 4px 10px; font-size: .84rem; font-weight: 600; color: var(--hv-active); background: var(--hv-tint); border-radius: 8px }
+.hive-app .hv-version { border-top: 4px solid var(--hv-active); padding: 14px 0 0; gap: 12px }
+.hive-app .hv-pending { border-color: var(--warning, #e7aa26) }
+.hive-app .hv-queue { display: grid; border: 1px solid var(--hv-line); border-radius: 16px; overflow: hidden; background: var(--hv-paper) }
+.hive-app .hv-queue button { justify-content: flex-start; text-align: left; border: 0; border-radius: 0; gap: 16px; padding: 16px; outline-offset: -4px }
+.hive-app .hv-queue button + button { border-top: 1px solid var(--hv-line) }
+.hive-app .hv-queue button::after { content: '→'; margin-left: auto; color: var(--hv-active) }
+.hive-app .hv-queue strong { flex: none; min-width: 3.4em; border-radius: 8px; padding: 6px; background: var(--hv-tint); color: var(--hv-active); text-align: center; font-variant-numeric: tabular-nums }
+.hive-app :is(.hv-notice,.hv-error):not(:empty) { background: var(--hv-tint); color: var(--hv-active); border-radius: 10px; padding: 12px 16px; margin-bottom: 20px }
+.hive-app .hv-error:not(:empty) { background: var(--hv-paper); color: var(--hv-danger); border: 1px solid currentColor }
+.hive-app summary { font-weight: 600; color: var(--hv-active); cursor: pointer; padding: 10px 0 }
+.hive-app [data-hive=refresh] { margin-left: auto }
+@container (max-width: 42rem) {
+  .hive-app .hv-grid { grid-template-columns: minmax(0,1fr) }
+  .hive-app .hv-tabs { gap: 2px; padding-block: 6px }
+  .hive-app .hv-tabs button { font-size: .865rem; padding: 7px; min-height: 40px; outline-offset: -3px }
+  .hive-app .hv-row { gap: 7px }
+  .hive-app .hv-content { gap: 15px }
+}
